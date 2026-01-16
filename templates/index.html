@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-12">
+        <h1 class="display-6 fw-bold mb-0">Device Inventory</h1>
+        <p class="text-secondary mt-2">Select a device to manage checkout status.</p>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+    {% for laptop in laptops %}
+    <div class="col">
+        {% if laptop.status == 'available' %}
+        <!-- AVAILABLE CARD -->
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body d-flex flex-column p-4">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                        <h5 class="fw-bold mb-1">Laptop {{ laptop.id }}</h5>
+                        <span class="badge bg-success text-uppercase" style="letter-spacing: 1px;">Available</span>
+                    </div>
+                    <i class="fa-solid fa-laptop fa-2x text-secondary opacity-25"></i>
+                </div>
+                
+                <div class="mt-auto">
+                    <form action="{{ url_for('checkout_laptop', laptop_id=laptop.id) }}" method="POST">
+                        <div class="mb-3">
+                            <label for="student_select_{{ laptop.id }}" class="form-label text-secondary small fw-bold text-uppercase">Assign to Student</label>
+                            <select name="student_id" id="student_select_{{ laptop.id }}" class="form-select form-select-lg" required>
+                                <option value="" selected disabled>Tap to select...</option>
+                                {% for student in students %}
+                                    <option value="{{ student.id }}">{{ student.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 py-3">
+                            <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Check Out
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        <!-- IN-USE CARD (Dimmed) -->
+        <div class="card h-100 border-0" style="background-color: #e5e5ea;">
+            <div class="card-body d-flex flex-column p-4">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                        <h5 class="fw-bold mb-1 text-secondary">Laptop {{ laptop.id }}</h5>
+                        <span class="badge bg-secondary text-uppercase" style="letter-spacing: 1px;">In Use</span>
+                    </div>
+                    <i class="fa-solid fa-user-lock fa-2x text-secondary opacity-25"></i>
+                </div>
+
+                <div class="mb-4">
+                    <p class="text-secondary small fw-bold text-uppercase mb-1">Current User</p>
+                    {% set current_user = laptop.get_current_user() %}
+                    <h4 class="fw-bold text-dark mb-0">
+                        {% if current_user %}
+                            {{ current_user.name }}
+                        {% else %}
+                            <span class="text-danger">Unknown</span>
+                        {% endif %}
+                    </h4>
+                </div>
+                
+                <div class="mt-auto">
+                    <form action="{{ url_for('checkin_laptop', laptop_id=laptop.id) }}" method="POST">
+                        <button type="submit" class="btn btn-danger w-100 py-3">
+                            <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Return Device
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

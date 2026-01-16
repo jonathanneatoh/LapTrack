@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Add Laptop{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h1 class="card-title text-center mb-4">Add New Laptops</h1>
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="count" class="form-label">Number of Laptops to Add</label>
+                            <input type="number" class="form-control" id="count" name="count" min="1" max="10" value="1" required>
+                            <div class="form-text">Enter how many laptops you want to add (maximum 10 at once).</div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Add Laptops</button>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

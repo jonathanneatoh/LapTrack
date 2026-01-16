@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }}'s History{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col">
+            <h1 class="mb-4">{{ student.name }}'s Laptop Usage History</h1>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Usage Statistics</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Weekly Usage
+                            <span class="badge bg-primary rounded-pill">{{ student.weekly_usage_count }} checkout{{ 's' if student.weekly_usage_count != 1 }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Weekly Duration
+                            <span class="badge bg-info rounded-pill">{{ student.get_weekly_duration() }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Total Checkouts
+                            <span class="badge bg-secondary rounded-pill">{{ student.total_usage_count }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>Checkout History</h2>
+            <div class="list-group">
+                {% for checkout in checkouts %}
+                <div class="list-group-item list-group-item-action flex-column align-items-start">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1">Laptop {{ checkout.laptop_id }}</h5>
+                        <small>
+                            {% if checkout.checkin_time %}
+                                {% set duration_hours = ((checkout.checkin_time - checkout.checkout_time).total_seconds() / 3600) %}
+                                {% set hours = duration_hours|int %}
+                                {% set minutes = ((duration_hours - hours) * 60)|int %}
+                                {% if hours > 0 %}{{ hours }}h {% endif %}{{ minutes }}m
+                            {% endif %}
+                        </small>
+                    </div>
+                    <p class="mb-1">
+                        <strong>Checked Out:</strong> {{ checkout.checkout_time.strftime('%Y-%m-%d %H:%M') }}<br>
+                        {% if checkout.checkin_time %}
+                            <strong>Checked In:</strong> {{ checkout.checkin_time.strftime('%Y-%m-%d %H:%M') }}
+                        {% else %}
+                            <strong class="text-danger">Currently Checked Out</strong>
+                        {% endif %}
+                    </p>
+                </div>
+                {% else %}
+                <p class="text-muted">No checkout history available.</p>
+                {% endfor %}
+            </div>
+            <a href="{{ url_for('list_students') }}" class="btn btn-secondary mt-3">Back to Students List</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

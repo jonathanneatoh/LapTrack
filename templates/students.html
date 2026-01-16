@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Students</h1>
+        <a href="{{ url_for('add_student') }}" class="btn btn-primary">Add New Student</a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for student in students %}
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ student.name }}</h5>
+                    {% set status, message = student.get_usage_status(config) %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Weekly Usage Time</label>
+                        <div class="progress">
+                            {% set hours_percent = (student.weekly_hours / config.MAX_WEEKLY_HOURS * 100)|round %}
+                            <div class="progress-bar {% if status == 'exceeded' %}bg-danger{% elif status == 'warning' %}bg-warning{% endif %}" role="progressbar" style="width: {{ hours_percent }}%;" aria-valuenow="{{ student.weekly_hours }}" aria-valuemin="0" aria-valuemax="{{ config.MAX_WEEKLY_HOURS }}"></div>
+                        </div>
+                        <div class="form-text">{{ student.get_formatted_usage_time() }} / {{ config.MAX_WEEKLY_HOURS }} hours</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Weekly Checkouts</label>
+                         {% set checkout_percent = (student.weekly_usage_count / config.MAX_WEEKLY_CHECKOUTS * 100)|round %}
+                         {% set checkout_status = 'exceeded' if student.weekly_usage_count >= config.MAX_WEEKLY_CHECKOUTS else ('warning' if student.weekly_usage_count >= config.MAX_WEEKLY_CHECKOUTS * config.WARNING_THRESHOLD else 'ok') %}
+                        <div class="progress">
+                            <div class="progress-bar {% if checkout_status == 'exceeded' %}bg-danger{% elif checkout_status == 'warning' %}bg-warning{% endif %}" role="progressbar" style="width: {{ checkout_percent }}%;" aria-valuenow="{{ student.weekly_usage_count }}" aria-valuemin="0" aria-valuemax="{{ config.MAX_WEEKLY_CHECKOUTS }}"></div>
+                        </div>
+                        <div class="form-text">{{ student.weekly_usage_count }} / {{ config.MAX_WEEKLY_CHECKOUTS }} allowed</div>
+                    </div>
+
+                    <ul class="list-group list-group-flush">
+                        {% set current_duration = student.get_current_checkout_duration() %}
+                        {% if current_duration %}
+                        <li class="list-group-item">Current Session: {{ current_duration }}</li>
+                        {% endif %}
+                        <li class="list-group-item">Total Checkouts: {{ student.total_usage_count }}</li>
+                    </ul>
+
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                     <div class="btn-group w-100">
+                        <a href="{{ url_for('student_history', student_id=student.id) }}" class="btn btn-outline-secondary">History</a>
+                        <a href="{{ url_for('edit_student', student_id=student.id) }}" class="btn btn-outline-secondary">Edit</a>
+                        <form action="{{ url_for('delete_student', student_id=student.id) }}" method="POST" onsubmit="return confirm('Are you sure?');">
+                            <button type="submit" class="btn btn-outline-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col">
+            <p class="text-muted">No students registered yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
