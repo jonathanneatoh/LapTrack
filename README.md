@@ -203,21 +203,6 @@ export SECRET_KEY=$(python -c 'import secrets; print(secrets.token_hex(32))')
 
 4. **Configure reverse proxy** (nginx or Apache) for SSL/TLS
 
-## Testing
-
-Run the test suite:
-```bash
-pytest test_qa.py
-```
-
-Test coverage includes:
-- Database schema validation
-- Checkout/check-in operations
-- Kiosk-specific validations
-- Usage limit enforcement
-- Edge case handling
-- Error recovery and rollback
-
 ## Project Structure
 
 ```
